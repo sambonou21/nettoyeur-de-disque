@@ -1,0 +1,17 @@
+# Environnements / builds
+.venv/
+build/
+dist/
+Releases/
+installer/
+__pycache__/
+*.spec
+*.pyc
+
+# Secrets : ne JAMAIS commiter la cle privee de signature des licences
+license_private.pem
+*.pem
+
+# Logs et fichiers locaux
+*.log
+auto-clean.log
