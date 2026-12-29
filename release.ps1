@@ -4,7 +4,7 @@
 #   .\release.ps1 -NoUpload                              # pack local seulement -> .\Releases
 #   $env:VPK_TOKEN = "ghp_..." ; .\release.ps1 -Repo olltaterfx/nettoyeur-de-disque
 param(
-    [string]$Repo = "",
+    [string]$Repo = "sambonou21/nettoyeur-de-disque",
     [string]$Version = "",
     [string]$Token = $env:VPK_TOKEN,
     [switch]$NoUpload
@@ -12,6 +12,15 @@ param(
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $root
+
+if (-not $NoUpload -and -not $Token) {
+    # Reprend le jeton GitHub stocke par Git Credential Manager (git push deja configure).
+    try {
+        $filled = "protocol=https`nhost=github.com`n`n" | git credential fill 2>$null
+        $line = $filled | Where-Object { $_ -match '^password=' } | Select-Object -First 1
+        if ($line) { $Token = $line.Substring(9).Trim() }
+    } catch { }
+}
 
 if (-not $Version) {
     $match = Select-String -Path 'main.py' -Pattern '^APP_VERSION\s*=\s*"([^"]+)"' | Select-Object -First 1
