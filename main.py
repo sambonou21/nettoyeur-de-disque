@@ -46,7 +46,7 @@ def resource_path(*parts: str) -> str:
 # --------------------------------------------------------------------------
 
 class AppState(QObject):
-    freedChanged = Signal(int)
+    freedChanged = Signal("qint64")  # > 2 GiB overflows a 32-bit Qt int signal
 
     def __init__(self):
         super().__init__()
@@ -224,7 +224,7 @@ class OverviewPage(BasePage):
         self.scan_report.setWordWrap(True)
         scan_layout.addWidget(self.scan_report)
         scan_actions = QHBoxLayout()
-        self.go_cache_btn = QPushButton("Ouvrir Cache & résidus")
+        self.go_cache_btn = QPushButton("Ouvrir Cache && résidus")
         self.go_cache_btn.setObjectName("primary")
         self.go_cache_btn.clicked.connect(self._go_cache)
         self.go_large_btn = QPushButton("Voir les grands fichiers")
@@ -1311,16 +1311,13 @@ class TreemapPage(BasePage):
 # --------------------------------------------------------------------------
 
 class SettingsPage(QWidget):
-    """Theme, protection rules, scheduler, licence and updates."""
+    """Theme, protection rules and scheduler."""
 
     settingsSaved = Signal(dict)
 
     def __init__(self, settings: dict, parent=None):
         super().__init__(parent)
         self._settings = settings
-        self._update_mgr = None
-        self._update_info = None
-        self._update_worker: TaskWorker | None = None
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -1329,7 +1326,7 @@ class SettingsPage(QWidget):
         title = QLabel("Paramètres")
         title.setObjectName("pageTitle")
         outer.addWidget(title)
-        subtitle = QLabel("Apparence, protections, planificateur, licence Pro et mises à jour.")
+        subtitle = QLabel("Apparence, protection des fichiers et planificateur de nettoyage.")
         subtitle.setObjectName("pageSub")
         outer.addWidget(subtitle)
 
@@ -1450,7 +1447,7 @@ class SettingsPage(QWidget):
         sched_box = QVBoxLayout(sched_card)
         sched_box.setContentsMargins(18, 16, 18, 16)
         sched_box.setSpacing(10)
-        sched_title = QLabel("Planificateur de nettoyage auto (Pro)")
+        sched_title = QLabel("Planificateur de nettoyage auto")
         sched_title.setObjectName("cardTitle")
         sched_box.addWidget(sched_title)
         sched_note = QLabel(
@@ -1504,76 +1501,6 @@ class SettingsPage(QWidget):
         self._refresh_task_status()
         layout.addWidget(sched_card)
 
-        # --- Licence ---
-        lic_card = QFrame()
-        lic_card.setObjectName("card")
-        lic_box = QVBoxLayout(lic_card)
-        lic_box.setContentsMargins(18, 16, 18, 16)
-        lic_box.setSpacing(10)
-        lic_title = QLabel("Licence Pro")
-        lic_title.setObjectName("cardTitle")
-        lic_box.addWidget(lic_title)
-        lic_note = QLabel(
-            "La licence Pro débloque le planificateur de nettoyage automatique. "
-            "Paiement sécurisé via Paddle : la clé est envoyée par e-mail et validée hors-ligne."
-        )
-        lic_note.setObjectName("pageSub")
-        lic_note.setWordWrap(True)
-        lic_box.addWidget(lic_note)
-        self.lic_status = QLabel("")
-        self.lic_status.setObjectName("statusLine")
-        lic_box.addWidget(self.lic_status)
-        lic_row = QHBoxLayout()
-        self.lic_edit = QLineEdit(settings.get("license_key", ""))
-        self.lic_edit.setPlaceholderText("NDD1.…")
-        lic_row.addWidget(self.lic_edit, 1)
-        lic_activate = QPushButton("Activer")
-        lic_activate.setObjectName("ghost")
-        lic_activate.clicked.connect(self._activate_license)
-        lic_row.addWidget(lic_activate)
-        lic_buy = QPushButton("Acheter Pro")
-        lic_buy.setObjectName("primary")
-        lic_buy.clicked.connect(self._open_checkout)
-        lic_row.addWidget(lic_buy)
-        lic_box.addLayout(lic_row)
-        layout.addWidget(lic_card)
-
-        # --- Updates ---
-        upd_card = QFrame()
-        upd_card.setObjectName("card")
-        upd_box = QVBoxLayout(upd_card)
-        upd_box.setContentsMargins(18, 16, 18, 16)
-        upd_box.setSpacing(10)
-        upd_title = QLabel("Mises à jour automatiques (Velopack)")
-        upd_title.setObjectName("cardTitle")
-        upd_box.addWidget(upd_title)
-        upd_note = QLabel(
-            "Indique le dépôt GitHub (owner/repo) ou l'URL du flux Velopack. "
-            "L'application vérifie les nouvelles versions, les télécharge et redémarre."
-        )
-        upd_note.setObjectName("pageSub")
-        upd_note.setWordWrap(True)
-        upd_box.addWidget(upd_note)
-        upd_row = QHBoxLayout()
-        self.upd_edit = QLineEdit(settings.get("update_source", ""))
-        self.upd_edit.setPlaceholderText("owner/repo ou https://…/releases")
-        upd_row.addWidget(self.upd_edit, 1)
-        self.upd_check_btn = QPushButton("Vérifier les mises à jour")
-        self.upd_check_btn.setObjectName("ghost")
-        self.upd_check_btn.clicked.connect(self._check_updates)
-        upd_row.addWidget(self.upd_check_btn)
-        upd_box.addLayout(upd_row)
-        self.upd_status = QLabel("")
-        self.upd_status.setObjectName("statusLine")
-        self.upd_status.setWordWrap(True)
-        upd_box.addWidget(self.upd_status)
-        self.upd_install_btn = QPushButton("Télécharger et installer")
-        self.upd_install_btn.setObjectName("primary")
-        self.upd_install_btn.setVisible(False)
-        self.upd_install_btn.clicked.connect(self._install_update)
-        upd_box.addWidget(self.upd_install_btn, 0, Qt.AlignLeft)
-        layout.addWidget(upd_card)
-
         layout.addStretch(1)
 
         foot = QHBoxLayout()
@@ -1585,8 +1512,6 @@ class SettingsPage(QWidget):
         save_btn.clicked.connect(self._save)
         foot.addWidget(save_btn)
         outer.addLayout(foot)
-
-        self._refresh_license_status()
 
     # --- folders ---
     def _add_folder(self) -> None:
@@ -1615,8 +1540,6 @@ class SettingsPage(QWidget):
                 "time": self.sched_time.text().strip() or "03:00",
                 "weekday": self.sched_weekday.currentData(),
             },
-            "license_key": self.lic_edit.text().strip(),
-            "update_source": self.upd_edit.text().strip(),
         }
 
     def _save(self) -> None:
@@ -1624,43 +1547,7 @@ class SettingsPage(QWidget):
         self._settings.update(data)
         config.save(self._settings)
         self.settingsSaved.emit(data)
-        self._refresh_license_status()
         self.saved_label.setText("Paramètres enregistrés.")
-
-    # --- licence ---
-    def _is_pro(self) -> bool:
-        try:
-            import license as lic
-            ok, _msg = lic.status(self._settings.get("license_key", ""))
-            return ok
-        except Exception:
-            return False
-
-    def _refresh_license_status(self) -> None:
-        try:
-            import license as lic
-            ok, msg = lic.status(self._settings.get("license_key", ""))
-        except Exception:
-            ok, msg = False, "Module de licence indisponible."
-        self.lic_status.setText(msg)
-        self.lic_status.setStyleSheet("color: #2f8f00;" if ok else "")
-
-    def _activate_license(self) -> None:
-        key = self.lic_edit.text().strip()
-        self._settings["license_key"] = key
-        config.save(self._settings)
-        self._refresh_license_status()
-        if self._is_pro():
-            self.settingsSaved.emit(self.collect())
-
-    def _open_checkout(self) -> None:
-        url = "https://pay.paddle.io/"  # remplacé par ton lien de checkout Paddle
-        try:
-            from PySide6.QtGui import QDesktopServices
-            from PySide6.QtCore import QUrl
-            QDesktopServices.openUrl(QUrl(url))
-        except Exception:
-            pass
 
     # --- scheduler ---
     def _refresh_task_status(self) -> None:
@@ -1680,9 +1567,6 @@ class SettingsPage(QWidget):
         self.sched_status.setText("Aucune tâche planifiée enregistrée.")
 
     def _create_task(self) -> None:
-        if not self._is_pro():
-            self.sched_status.setText("Réservé à la version Pro : active d'abord une licence valide.")
-            return
         try:
             import schedule
         except Exception as exc:
@@ -1711,72 +1595,6 @@ class SettingsPage(QWidget):
             self.sched_enable.setChecked(False)
             self._settings.setdefault("schedule", {})["enabled"] = False
             config.save(self._settings)
-
-    # --- updates ---
-    def _check_updates(self) -> None:
-        if self._update_worker is not None and self._update_worker.isRunning():
-            return
-        source = self.upd_edit.text().strip()
-        self._settings["update_source"] = source
-        config.save(self._settings)
-        self.upd_status.setText("Vérification des mises à jour…")
-        self.upd_install_btn.setVisible(False)
-
-        def job(worker: TaskWorker):
-            import updater
-            return updater.check_for_updates(source)
-
-        worker = TaskWorker(job, self)
-        self._update_worker = worker
-        worker.finishedOk.connect(self._updates_checked)
-        worker.failed.connect(lambda msg: self.upd_status.setText(f"Échec de la vérification : {msg}"))
-        worker.start()
-
-    def _updates_checked(self, result) -> None:
-        manager, info = result
-        self._update_mgr = manager
-        self._update_info = info
-        if info is None:
-            self.upd_status.setText("Aucune mise à jour disponible — l'application est à jour.")
-            self.upd_install_btn.setVisible(False)
-            return
-        version = ""
-        try:
-            version = str(info.TargetFullRelease.Version)
-        except Exception:
-            try:
-                version = str(info.TargetFullRelease)
-            except Exception:
-                version = "?"
-        self.upd_status.setText(f"Mise à jour disponible : version {version}.")
-        self.upd_install_btn.setVisible(True)
-
-    def _install_update(self) -> None:
-        if self._update_mgr is None or self._update_info is None:
-            return
-        manager, info = self._update_mgr, self._update_info
-        self.upd_install_btn.setEnabled(False)
-        self.upd_status.setText("Téléchargement de la mise à jour…")
-
-        def job(worker: TaskWorker):
-            import updater
-            updater.download_update(manager, info)
-            return True
-
-        worker = TaskWorker(job, self)
-        self._update_worker = worker
-        worker.finishedOk.connect(self._apply_update)
-        worker.failed.connect(lambda msg: (self.upd_install_btn.setEnabled(True), self.upd_status.setText(f"Échec du téléchargement : {msg}")))
-        worker.start()
-
-    def _apply_update(self, _result) -> None:
-        import updater
-        self.upd_status.setText("Installation et redémarrage…")
-        try:
-            updater.apply_and_restart(self._update_mgr, self._update_info)
-        except Exception as exc:
-            self.upd_status.setText(f"Impossible d'appliquer la mise à jour : {exc}")
-            self.upd_install_btn.setEnabled(True)
 
 
 # --------------------------------------------------------------------------
@@ -1810,7 +1628,7 @@ class MainWindow(QMainWindow):
             ("Vue d'ensemble", self.overview),
             ("Grands fichiers", self.large_page),
             ("Doublons", self.dup_page),
-            ("Cache & résidus", self.cache_page),
+            ("Cache && résidus", self.cache_page),
             ("Arborescence", self.treemap_page),
             ("Paramètres", self.settings_page),
         ]
@@ -1833,10 +1651,6 @@ class MainWindow(QMainWindow):
         tag = QLabel("Windows · analyse locale")
         tag.setObjectName("tagline")
         side.addWidget(tag)
-        self.license_badge = QLabel("")
-        self.license_badge.setObjectName("tag")
-        side.addSpacing(8)
-        side.addWidget(self.license_badge, 0, Qt.AlignLeft)
         side.addSpacing(14)
 
         self.nav_group = QButtonGroup(self)
@@ -1895,15 +1709,6 @@ class MainWindow(QMainWindow):
         self.nav_buttons[0].setChecked(True)
         self.stack.setCurrentIndex(0)
         self.apply_theme(self.settings.get("theme", "light"))
-        self._refresh_license_badge()
-
-    def _refresh_license_badge(self) -> None:
-        try:
-            import license as lic
-            ok, _msg = lic.status(self.settings.get("license_key", ""))
-        except Exception:
-            ok = False
-        self.license_badge.setText("★  PRO" if ok else "Version gratuite")
 
     # --- theme ---
     def apply_theme(self, theme: str) -> None:
@@ -1931,7 +1736,6 @@ class MainWindow(QMainWindow):
     def _on_settings_saved(self, data: dict) -> None:
         self.apply_theme(data.get("theme", "light"))
         self.cache_page._update_banner()
-        self._refresh_license_badge()
 
     # --- report ---
     def _export_report(self) -> None:
@@ -2150,7 +1954,7 @@ def build_stylesheet(dark: bool) -> str:
     return Template(_CSS_TEMPLATE).substitute(_PALETTES["dark" if dark else "light"])
 
 
-APP_VERSION = "1.3.0"
+APP_VERSION = "1.4.0"
 
 
 def run_auto_clean_cli() -> int:
@@ -2177,7 +1981,7 @@ def run_self_test(report_path: str) -> int:
     """Frozen-build diagnostic: `--self-test <path>`; 0 when every module imports."""
     lines: list[str] = []
     ok = True
-    for name in ("license", "schedule", "updater"):
+    for name in ("schedule", "updater"):
         try:
             module = __import__(name)
             lines.append(f"import {name}: OK ({module.__file__ if hasattr(module, '__file__') else 'frozen'})")
@@ -2192,32 +1996,9 @@ def run_self_test(report_path: str) -> int:
     except Exception as exc:
         ok = False
         lines.append(f"velopack symbols: FAIL {type(exc).__name__}: {exc}")
-    try:
-        import license as lic
-        import base64, traceback
-        try:
-            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey as _E  # noqa: F401
-            lines.append("cryptography ed25519 import: OK")
-        except Exception:
-            ok = False
-            lines.append("cryptography ed25519 import: FAIL " + traceback.format_exc().replace("\n", " | "))
-        key = config.load().get("license_key", "")
-        valid, msg = lic.status(key)
-        lines.append(f"license: {'OK' if valid else 'KO'} — {msg}")
-        lines.append(f"license pubkey: {getattr(lic, 'PUBLIC_KEY_B64', '?')} | Ed25519PublicKey={lic.Ed25519PublicKey}")
-        if not valid and key:
-            try:
-                parts = key.strip().split(".")
-                payload_bytes = lic._b64d(parts[1])
-                signature = lic._b64d(parts[2])
-                pub = lic.Ed25519PublicKey.from_public_bytes(base64.b64decode(lic.PUBLIC_KEY_B64))
-                pub.verify(signature, parts[1].encode("ascii"))
-                lines.append("license manual verify: OK")
-            except Exception:
-                lines.append("license manual verify: FAIL " + traceback.format_exc().replace("\n", " | "))
-    except Exception as exc:
-        ok = False
-        lines.append(f"license check: FAIL {type(exc).__name__}: {exc}")
+    settings = config.load()
+    sched = settings.get("schedule", {})
+    lines.append(f"settings: theme={settings.get('theme')} schedule={sched.get('frequency')}@{sched.get('time')}")
     lines.append(f"version: {APP_VERSION}")
     try:
         with open(report_path, "w", encoding="utf-8") as fh:

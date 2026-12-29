@@ -1,0 +1,80 @@
+<!-- Section produit prête à coller sur le site (images en chemins relatifs : adapter "marketing/" à votre arborescence). -->
+<section class="ndd-product" id="nettoyeur-de-disque" style="max-width:1180px;margin:0 auto;padding:48px 20px;font-family:'Segoe UI',system-ui,sans-serif;color:#10202f;">
+  <style>
+    .ndd-product * { box-sizing: border-box; }
+    .ndd-hero { width:100%; border-radius:18px; display:block; border:1px solid rgba(20,40,70,.12); }
+    .ndd-head { text-align:center; margin:28px 0 10px; }
+    .ndd-head h2 { font-size:clamp(28px,4vw,44px); font-weight:800; margin:0 0 10px; letter-spacing:-.5px; }
+    .ndd-head p { font-size:clamp(15px,1.6vw,18px); color:#5f7085; max-width:760px; margin:0 auto; line-height:1.55; }
+    .ndd-pills { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:20px 0 34px; }
+    .ndd-pill { background:rgba(47,143,0,.10); color:#245c12; border:1px solid rgba(47,143,0,.28); border-radius:999px; padding:7px 14px; font-size:13px; font-weight:700; }
+    .ndd-cta { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:26px 0 8px; }
+    .ndd-btn { display:inline-block; background:#2f8f00; color:#fff; text-decoration:none; font-weight:800; font-size:16px; padding:14px 26px; border-radius:12px; }
+    .ndd-btn:hover { background:#3aa800; }
+    .ndd-btn-ghost { display:inline-block; background:#fff; color:#10202f; border:1px solid rgba(20,40,70,.22); text-decoration:none; font-weight:700; font-size:15px; padding:14px 22px; border-radius:12px; }
+    .ndd-meta { text-align:center; color:#5f7085; font-size:13px; margin-top:8px; }
+    .ndd-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin-top:34px; }
+    .ndd-card { background:#fff; border:1px solid rgba(20,40,70,.12); border-radius:14px; padding:18px 18px 16px; }
+    .ndd-card h3 { margin:0 0 8px; font-size:16px; font-weight:800; }
+    .ndd-card p { margin:0; color:#5f7085; font-size:14px; line-height:1.5; }
+    .ndd-shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:34px; }
+    .ndd-shots figure { margin:0; background:#fff; border:1px solid rgba(20,40,70,.12); border-radius:14px; overflow:hidden; }
+    .ndd-shots img { width:100%; display:block; }
+    .ndd-shots figcaption { padding:10px 14px; font-size:13px; font-weight:700; color:#33485f; }
+    .ndd-table { width:100%; border-collapse:collapse; margin-top:28px; background:#fff; border:1px solid rgba(20,40,70,.12); border-radius:14px; overflow:hidden; }
+    .ndd-table th, .ndd-table td { text-align:left; padding:12px 16px; border-bottom:1px solid rgba(20,40,70,.08); font-size:14px; }
+    .ndd-table th { background:#f4f6fa; font-size:12px; text-transform:uppercase; letter-spacing:.6px; color:#5f7085; }
+    .ndd-table tr:last-child td { border-bottom:none; }
+  </style>
+
+  <img class="ndd-hero" src="marketing/banniere-1600x900.png" alt="Nettoyeur de Disque — capture de l'interface Vue d'ensemble">
+
+  <div class="ndd-head">
+    <h2>Nettoyeur de Disque</h2>
+    <p>Analysez, repérez et libérez l'espace qui étouffe votre PC. Toutes les fonctionnalités sont incluses :
+       sans licence, sans compte, sans abonnement — et 100 % local.</p>
+  </div>
+
+  <div class="ndd-pills">
+    <span class="ndd-pill">Sans licence</span>
+    <span class="ndd-pill">Sans abonnement</span>
+    <span class="ndd-pill">100 % hors ligne</span>
+    <span class="ndd-pill">Windows 10 / 11 x64</span>
+  </div>
+
+  <!-- Remplacez le href par le lien de votre fichier Setup ou de votre page de paiement. -->
+  <div class="ndd-cta">
+    <a class="ndd-btn" href="https://github.com/sambonou21/nettoyeur-de-disque/releases/latest/download/Olltaterfx.NettoyeurDeDisque-win-Setup.exe">Télécharger pour Windows</a>
+    <a class="ndd-btn-ghost" href="#captures">Voir les captures d'écran</a>
+  </div>
+  <div class="ndd-meta">Installateur ~68 Mo · Windows 10/11 64 bits · Aucune donnée envoyée en ligne</div>
+
+  <div class="ndd-grid">
+    <div class="ndd-card"><h3>Scan complet en un clic</h3><p>Mesurez les caches récupérables et les fichiers de plus de 200 Mo sur tous vos lecteurs en une passe.</p></div>
+    <div class="ndd-card"><h3>Doublons stricts (SHA-256)</h3><p>Un exemplaire conservé par groupe, les copies pré-cochées pour un envoi sûr à la corbeille.</p></div>
+    <div class="ndd-card"><h3>Protection des fichiers actifs</h3><p>Filtre d'âge, extensions exclues, dossiers protégés, dossiers de travail et fichiers verrouillés épargnés.</p></div>
+    <div class="ndd-card"><h3>Arborescence visuelle</h3><p>Carte proportionnelle de tout votre disque, navigable dossier par dossier en double-cliquant.</p></div>
+    <div class="ndd-card"><h3>Nettoyage automatique planifié</h3><p>Une tâche Windows exécute le nettoyage de cache en arrière-plan, quotidien ou hebdomadaire.</p></div>
+    <div class="ndd-card"><h3>Rapport HTML & thème sombre</h3><p>Exportez un rapport lisible et passez du thème clair au thème sombre en un clic.</p></div>
+  </div>
+
+  <h3 id="captures" style="margin:38px 0 0;font-size:22px;font-weight:800;">Captures d'écran</h3>
+  <div class="ndd-shots">
+    <figure><img src="marketing/01-vue-ensemble.png" alt="Vue d'ensemble avec lecteurs et scan complet"><figcaption>Vue d'ensemble & scan complet</figcaption></figure>
+    <figure><img src="marketing/02-grands-fichiers.png" alt="Liste des grands fichiers"><figcaption>Grands fichiers</figcaption></figure>
+    <figure><img src="marketing/03-doublons.png" alt="Détection des doublons SHA-256"><figcaption>Doublons SHA-256</figcaption></figure>
+    <figure><img src="marketing/04-cache-residus.png" alt="Catégories de cache et protections actives"><figcaption>Cache & résidus protégés</figcaption></figure>
+    <figure><img src="marketing/05-arborescence.png" alt="Carte treemap de l'arborescence"><figcaption>Arborescence treemap</figcaption></figure>
+    <figure><img src="marketing/06-parametres.png" alt="Paramètres, protection et planificateur"><figcaption>Paramètres & planificateur</figcaption></figure>
+    <figure><img src="marketing/07-vue-ensemble-sombre.png" alt="Thème sombre de l'application"><figcaption>Thème sombre</figcaption></figure>
+  </div>
+
+  <table class="ndd-table">
+    <tr><th>Caractéristique</th><th>Détail</th></tr>
+    <tr><td>Système</td><td>Windows 10 / 11 en 64 bits</td></tr>
+    <tr><td>Installation</td><td>Par utilisateur, sans droits administrateur</td></tr>
+    <tr><td>Réseau</td><td>Aucun — application 100 % hors ligne</td></tr>
+    <tr><td>Licence</td><td>Toutes les fonctionnalités incluses, sans clé ni abonnement</td></tr>
+    <tr><td>Éditeur</td><td>Olltaterfx</td></tr>
+  </table>
+</section>

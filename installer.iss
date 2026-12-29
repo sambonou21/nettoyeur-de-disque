@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer.iss   (expects dist\NettoyeurDeDisque\ from PyInstaller)
 
 #define MyAppName "Nettoyeur de Disque"
-#define MyAppVersion "1.3.0"
+#define MyAppVersion "1.4.0"
 #define MyAppPublisher "Olltaterfx"
 #define MyAppExeName "NettoyeurDeDisque.exe"
 

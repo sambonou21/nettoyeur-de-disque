@@ -15,8 +15,6 @@ DEFAULTS: dict = {
         "time": "03:00",
         "weekday": "MON",          # used when frequency == "weekly"
     },
-    "license_key": "",
-    "update_source": "sambonou21/nettoyeur-de-disque",  # "owner/repo" (GitHub) or Velopack HTTP feed URL
 }
 
 
@@ -97,10 +95,6 @@ def load() -> dict:
         data["protected_dirs"] = [str(item) for item in dirs if isinstance(item, str) and item.strip()]
     data["excluded_extensions"] = _clean_extensions(stored.get("excluded_extensions"))
     data["schedule"] = _clean_schedule(stored.get("schedule"))
-    if isinstance(stored.get("license_key"), str):
-        data["license_key"] = stored["license_key"].strip()
-    if isinstance(stored.get("update_source"), str) and stored["update_source"].strip():
-        data["update_source"] = stored["update_source"].strip()
     return data
 
 
@@ -111,8 +105,6 @@ def save(data: dict) -> None:
         "protected_dirs": list(data.get("protected_dirs", [])),
         "excluded_extensions": _clean_extensions(data.get("excluded_extensions", [])),
         "schedule": _clean_schedule(data.get("schedule", {})),
-        "license_key": str(data.get("license_key", "")).strip(),
-        "update_source": str(data.get("update_source", "")).strip(),
     }
     try:
         with open(config_path(), "w", encoding="utf-8") as handle:

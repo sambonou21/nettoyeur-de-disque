@@ -14,11 +14,7 @@ if (Test-Path $venvPy) {
 } else {
     throw 'Python introuvable (ni .venv local, ni python dans le PATH)'
 }
-$basePrefix = (& $python -c "import sys; print(sys.base_prefix)").Trim()
 
-# Free-threaded builds ship a python3t.dll forwarder in abi3t-compat that cryptography's
-# Rust extension needs; standard GIL builds on CI do not have it and do not need it.
-$abi3t = Join-Path $basePrefix 'abi3t-compat\python3t.dll'
 $pyiArgs = @(
     '--noconfirm', '--clean', '--windowed',
     '--name', 'NettoyeurDeDisque',
@@ -28,11 +24,6 @@ $pyiArgs = @(
     '--exclude-module', 'PySide6.QtWebEngineWidgets',
     '--exclude-module', 'PySide6.QtPdf'
 )
-if (Test-Path $abi3t) {
-    $pyiArgs += @('--add-binary', "$abi3t;.")
-} else {
-    Write-Host "python3t.dll absent ($abi3t) - build GIL standard, pas de shim necessaire"
-}
 
 Remove-Item (Join-Path $root 'NettoyeurDeDisque.spec') -ErrorAction SilentlyContinue
 Remove-Item (Join-Path $root 'dist\NettoyeurDeDisque') -Recurse -Force -ErrorAction SilentlyContinue
