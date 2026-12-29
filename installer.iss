@@ -1,8 +1,8 @@
-; Inno Setup script for Nettoyeur de Disque
+﻿; Inno Setup script for Nettoyeur de Disque
 ; Build: ISCC.exe installer.iss   (expects dist\NettoyeurDeDisque\ from PyInstaller)
 
 #define MyAppName "Nettoyeur de Disque"
-#define MyAppVersion "1.4.0"
+#define MyAppVersion "1.5.0"
 #define MyAppPublisher "Olltaterfx"
 #define MyAppExeName "NettoyeurDeDisque.exe"
 
@@ -30,14 +30,14 @@ MinVersion=10.0
 Name: "french"; MessagesFile: "compiler:Languages\French.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "Créer une icône sur le Bureau"; GroupDescription: "Raccourcis :"; Flags: checkedonce
+Name: "desktopicon"; Description: "CrÃ©er une icÃ´ne sur le Bureau"; GroupDescription: "Raccourcis :"; Flags: checkedonce
 
 [Files]
 Source: "dist\NettoyeurDeDisque\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
-Name: "{group}\Désinstaller {#MyAppName}"; Filename: "{uninstallexe}"
+Name: "{group}\DÃ©sinstaller {#MyAppName}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]

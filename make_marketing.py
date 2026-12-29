@@ -167,12 +167,19 @@ def populate(window: main.MainWindow) -> None:
 
 
 def grab_page(window: main.MainWindow, index: int, filename: str, theme: str = "light",
-              height: int = WINDOW_H) -> str:
+              height: int = WINDOW_H, current_theme: str = "light") -> str:
     window.resize(WINDOW_W, height)
-    window.apply_theme(theme)
+    if theme != current_theme:
+        # Qt's offscreen backend drops text on re-polish; re-apply the stylesheet
+        # before showing, then let the layout settle.
+        window.apply_theme(theme)
+        window.show()
+        for _ in range(12):
+            QApplication.processEvents()
     window.switch_page(index)
-    for _ in range(6):
+    for _ in range(8):
         QApplication.processEvents()
+    window.repaint()
     pixmap = window.grab()
     path = os.path.join(OUT, filename)
     pixmap.save(path, "PNG")
@@ -315,7 +322,7 @@ def draw_banner() -> str:
     p.setPen(QColor(129, 148, 171))
     p.setFont(QFont("Consolas", 11, QFont.Bold))
     p.drawText(QRectF(92, H - 66, 700, 28), Qt.AlignVCenter | Qt.AlignLeft,
-               "OLLTATERFX  ·  NETTOYEUR DE DISQUE  ·  v1.4.0")
+               "OLLTATERFX  ·  NETTOYEUR DE DISQUE  ·  v1.5.0")
 
     # Accent bar bottom
     acc = QLinearGradient(0, 0, W, 0)
@@ -365,7 +372,7 @@ def draw_banner() -> str:
     sp.drawPath(rounded_pix(sp, sq_card, 18))
     sp.setPen(QColor("#8194ab"))
     sp.setFont(QFont("Consolas", 12, QFont.Bold))
-    sp.drawText(QRectF(56, 1010, 960, 30), Qt.AlignVCenter | Qt.AlignLeft, "OLLTATERFX  ·  NETTOYEUR DE DISQUE  ·  v1.4.0")
+    sp.drawText(QRectF(56, 1010, 960, 30), Qt.AlignVCenter | Qt.AlignLeft, "OLLTATERFX  ·  NETTOYEUR DE DISQUE  ·  v1.5.0")
     sp.end()
     sq.save(os.path.join(OUT, "banniere-1080x1080.png"), "PNG")
     return out
@@ -399,6 +406,11 @@ def main_run() -> int:
         for _ in range(6):
             QApplication.processEvents()
         populate(window)
+        # Let the live CPU/RAM timer fire once so the perf meters show a real sample.
+        deadline = time.time() + 1.25
+        while time.time() < deadline:
+            QApplication.processEvents()
+            time.sleep(0.05)
         shots = [
             (0, "01-vue-ensemble.png", "light"),
             (1, "02-grands-fichiers.png", "light"),
@@ -408,9 +420,11 @@ def main_run() -> int:
             (5, "06-parametres.png", "light"),
             (0, "07-vue-ensemble-sombre.png", "dark"),
         ]
+        current_theme = "light"
         for index, name, theme in shots:
-            height = 1180 if index == 5 else WINDOW_H
-            path = grab_page(window, index, name, theme, height)
+            height = 1180 if index == 5 else (1050 if index == 0 else WINDOW_H)
+            path = grab_page(window, index, name, theme, height, current_theme)
+            current_theme = theme
             print("saved", os.path.relpath(path))
         window.apply_theme("light")
         window.close()

@@ -1,4 +1,5 @@
-# Nettoyeur de Disque — v1.4.0
+# Nettoyeur de Disque
+<!-- v1.5.0: détails matériels + performances temps réel, pied de page sans virus + crédit SWBS --> — v1.4.0
 
 Application Windows (PySide6) pour analyser l'espace disque et nettoyer en toute sécurité :
 vue d'ensemble des lecteurs, scan complet en un clic, plus gros fichiers, doublons stricts

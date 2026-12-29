@@ -19,7 +19,7 @@ from PySide6.QtGui import QColor, QFont, QIcon
 from PySide6.QtWidgets import (
     QApplication, QButtonGroup, QCheckBox, QComboBox, QFileDialog, QFrame,
     QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
-    QMainWindow, QMessageBox, QProgressBar, QPushButton, QRadioButton,
+    QMainWindow, QMessageBox, QProgressBar, QPushButton, QRadioButton, QScrollArea,
     QSizePolicy, QSpinBox, QSplitter, QStackedWidget, QTableWidget,
     QTableWidgetItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -31,6 +31,7 @@ except ImportError:  # pragma: no cover - shown as a clear runtime message
 
 import config
 import core
+import sysinfo
 from core import human_size
 from widgets import TreemapWidget
 
@@ -173,8 +174,18 @@ class OverviewPage(BasePage):
         self.get_settings = get_settings or (lambda: {})
         self.open_cache = open_cache
         self.scan_result: dict | None = None
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setStyleSheet("QScrollArea { background: transparent; border: none; }")
+        body = QWidget()
+        body.setObjectName("content")
+        scroll.setWidget(body)
+        outer.addWidget(scroll)
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(0, 0, 6, 0)
         layout.setSpacing(14)
 
         head = QHBoxLayout()
@@ -242,8 +253,107 @@ class OverviewPage(BasePage):
         self.grid.setHorizontalSpacing(14)
         self.grid.setVerticalSpacing(14)
         layout.addWidget(self.grid_host)
+        layout.addWidget(self._build_system_card())
         layout.addStretch(1)
         self.refresh_drives()
+
+    # --- hardware details + live performance ---
+    def _build_system_card(self) -> QFrame:
+        card = QFrame()
+        card.setObjectName("card")
+        box = QVBoxLayout(card)
+        box.setContentsMargins(18, 14, 18, 14)
+        box.setSpacing(10)
+
+        head = QHBoxLayout()
+        title = QLabel("Détails de l'ordinateur")
+        title.setObjectName("cardTitle")
+        head.addWidget(title)
+        head.addStretch(1)
+        self.perf_label = QLabel("Performances en temps réel")
+        self.perf_label.setObjectName("tag")
+        head.addWidget(self.perf_label)
+        box.addLayout(head)
+
+        info = sysinfo.collect_static()
+        stats = [
+            ("Marque", info["manufacturer"]),
+            ("Modèle", info["model"]),
+            ("Processeur", info["cpu_name"]),
+            ("Génération", info["cpu_generation"]),
+            ("Cœurs / threads", info["cpu_cores"]),
+            ("Année (BIOS)", info["bios_year"]),
+            ("Mémoire RAM totale", human_size(info["ram_total"])),
+            ("Disques durs (" + str(info["disk_count"]) + ")", human_size(info["disk_total"])),
+        ]
+        grid = QGridLayout()
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(12)
+        grid.setVerticalSpacing(8)
+        for index, (label, value) in enumerate(stats):
+            tile = QFrame()
+            tile.setObjectName("statTile")
+            tile_layout = QVBoxLayout(tile)
+            tile_layout.setContentsMargins(12, 8, 12, 8)
+            tile_layout.setSpacing(2)
+            cap = QLabel(label.upper())
+            cap.setObjectName("statCaption")
+            val = QLabel(value)
+            val.setObjectName("statValue")
+            val.setWordWrap(True)
+            tile_layout.addWidget(cap)
+            tile_layout.addWidget(val)
+            grid.addWidget(tile, index // 4, index % 4)
+        box.addLayout(grid)
+
+        live = QHBoxLayout()
+        live.setSpacing(14)
+        self.cpu_bar, self.cpu_value = self._live_meter(live, "Processeur (CPU)")
+        self.ram_bar, self.ram_value = self._live_meter(live, "Mémoire vive (RAM)")
+        self.live_note = QLabel("Mise à jour chaque seconde")
+        self.live_note.setObjectName("cardDetail")
+        live.addWidget(self.live_note)
+        box.addLayout(live)
+
+        self._sampler = sysinfo.PerformanceSampler()
+        self._perf_timer = QTimer(self)
+        self._perf_timer.setInterval(1000)
+        self._perf_timer.timeout.connect(self._tick_perf)
+        self._tick_perf()
+        self._perf_timer.start()
+        return card
+
+    def _live_meter(self, parent_layout: QHBoxLayout, caption: str):
+        wrap = QVBoxLayout()
+        wrap.setSpacing(3)
+        label = QLabel(caption)
+        label.setObjectName("statCaption")
+        row = QHBoxLayout()
+        row.setSpacing(8)
+        bar = QProgressBar()
+        bar.setRange(0, 100)
+        bar.setTextVisible(False)
+        bar.setFixedHeight(9)
+        value = QLabel("—")
+        value.setObjectName("perfValue")
+        value.setMinimumWidth(150)
+        row.addWidget(bar, 1)
+        row.addWidget(value)
+        wrap.addWidget(label)
+        wrap.addLayout(row)
+        parent_layout.addLayout(wrap, 1)
+        return bar, value
+
+    def _tick_perf(self) -> None:
+        sample = self._sampler.sample()
+        cpu = int(round(sample["cpu_pct"]))
+        ram = int(round(sample["ram_pct"]))
+        self.cpu_bar.setValue(cpu)
+        self.ram_bar.setValue(ram)
+        self.cpu_value.setText(f"{cpu} %")
+        self.ram_value.setText(
+            f"{ram} % · {human_size(sample['ram_used'])} / {human_size(sample['ram_total'])}"
+        )
 
     # --- one-click full scan ---
     def start_full_scan(self) -> None:
@@ -1701,7 +1811,8 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         for _label, page in self.pages:
             self.stack.addWidget(page)
-        content_layout.addWidget(self.stack)
+        content_layout.addWidget(self.stack, 1)
+        content_layout.addWidget(self._build_footer())
         root.addWidget(content, 1)
         self.setCentralWidget(central)
 
@@ -1709,6 +1820,24 @@ class MainWindow(QMainWindow):
         self.nav_buttons[0].setChecked(True)
         self.stack.setCurrentIndex(0)
         self.apply_theme(self.settings.get("theme", "light"))
+
+    def _build_footer(self) -> QFrame:
+        footer = QFrame()
+        footer.setObjectName("footerBar")
+        row = QHBoxLayout(footer)
+        row.setContentsMargins(12, 8, 12, 8)
+        row.setSpacing(10)
+        shield = QLabel("✓  SANS VIRUS")
+        shield.setObjectName("shieldBadge")
+        row.addWidget(shield)
+        safe = QLabel("Application 100 % locale — aucune donnée envoyée en ligne, aucun composant publicitaire.")
+        safe.setObjectName("footerNote")
+        row.addWidget(safe)
+        row.addStretch(1)
+        credit = QLabel("Créé par Sam Web Business Services (SWBS)")
+        credit.setObjectName("creditLabel")
+        row.addWidget(credit)
+        return footer
 
     # --- theme ---
     def apply_theme(self, theme: str) -> None:
@@ -1904,6 +2033,17 @@ QScrollBar::handle:horizontal { background: $scroll; border-radius: 4px; min-wid
 QToolTip { background: $card; color: $text; border: 1px solid $border_strong; padding: 5px 7px; }
 QMessageBox { background: $card; }
 QStatusBar { background: $sidebar; color: $muted; }
+#statTile { background: $input; border: 1px solid $border; border-radius: 10px; }
+#statCaption { font-family: Consolas, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: 0.8px; color: $muted; }
+#statValue { font-size: 12.5px; font-weight: 600; color: $text; }
+#perfValue { font-family: Consolas, monospace; font-size: 11.5px; font-weight: 700; color: $accent; }
+#footerBar { background: $card; border: 1px solid $border; border-radius: 10px; }
+#shieldBadge {
+  background: $protect_bg; color: $protect_text; border: 1px solid $protect_border;
+  border-radius: 999px; padding: 3px 10px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
+}
+#footerNote { color: $muted; font-size: 11.5px; }
+#creditLabel { color: $text; font-size: 11.5px; font-weight: 700; }
 """
 
 _PALETTES = {
@@ -1954,7 +2094,7 @@ def build_stylesheet(dark: bool) -> str:
     return Template(_CSS_TEMPLATE).substitute(_PALETTES["dark" if dark else "light"])
 
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.5.0"
 
 
 def run_auto_clean_cli() -> int:
@@ -1981,7 +2121,7 @@ def run_self_test(report_path: str) -> int:
     """Frozen-build diagnostic: `--self-test <path>`; 0 when every module imports."""
     lines: list[str] = []
     ok = True
-    for name in ("schedule", "updater"):
+    for name in ("schedule", "updater", "sysinfo"):
         try:
             module = __import__(name)
             lines.append(f"import {name}: OK ({module.__file__ if hasattr(module, '__file__') else 'frozen'})")
