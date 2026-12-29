@@ -99,7 +99,7 @@ def load() -> dict:
     data["schedule"] = _clean_schedule(stored.get("schedule"))
     if isinstance(stored.get("license_key"), str):
         data["license_key"] = stored["license_key"].strip()
-    if isinstance(stored.get("update_source"), str):
+    if isinstance(stored.get("update_source"), str) and stored["update_source"].strip():
         data["update_source"] = stored["update_source"].strip()
     return data
 
